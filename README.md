@@ -4,6 +4,7 @@ Structured starter templates and engineering training guides for initializing ne
 
 ## Available templates
 
+- [Autonomous orchestration](ORCHESTRATOR.md) — Portable agent team workflow, ownership, liveness oversight, restartable handoffs and verified delivery.
 - [Production code quality](PRODUCTION_CODE_QUALITY.md) — Portable agent workflow for implementation, independent review, risk-based verification and restartable task/evidence/handoff records.
 - [agy-engineering](agy-engineering/README.md) — Portable engineering playbook, core project rules, backend engineering path (`BACKEND_PATH.md`), reusable task working record (`AGY_TASK_TEMPLATE.md`), progressive-disclosure agent skill, and copy-ready project scaffold (`starter/`).
 
