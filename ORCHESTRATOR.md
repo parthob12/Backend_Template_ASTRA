@@ -13,9 +13,11 @@ workspace permissions and applicable project instructions always apply.
   does not code. Root may inspect files, inspect diffs and run read-only review checks.
 - Use **gpt-6.1-sol with high reasoning** for workers unless a later explicit user
   instruction overrides this preference. Inspect actual model/tool availability. If
-  unavailable, report that fact and ask approval for a supported alternative unless
-  the user already approved a fallback; continue independent authorized work while
-  waiting. Never silently substitute or claim an unavailable model was used.
+  `gpt-6.1-sol` is unavailable, report that fact and explicitly ask the user **both
+  which supported model AND what thinking/reasoning capability** (for example, low /
+  medium / high / xhigh) to use for workers unless the user already approved a fallback;
+  continue independent authorized work while waiting, and never silently substitute or
+  claim an unavailable model or reasoning level was used.
 - Continue authorized work until the acceptance criteria are met. Resolve routine,
   reversible choices independently. Ask only for genuinely missing decisions,
   required authorization or blocking constraints, and continue independent work while
@@ -32,15 +34,20 @@ workspace permissions and applicable project instructions always apply.
 ## Adapt to the project before implementation
 
 1. Read applicable `AGENTS.md`, `GEMINI.md` or equivalent instructions and the current
-   work record. Discover the project's navigation, feature map, workflow and assigned
-   handoffs. Examples are `WORK.md` and `agent-docs/features.md`; these paths are not
-   universal requirements.
+   work record. Require `AGENTS.md` (or the equivalent root instruction file) to provide
+   a concise **Folder structure & entry-point map** so workers learn directory layout
+   and ownership immediately without full-repo scans. Discover the project's navigation,
+   feature map, workflow and assigned handoffs. Examples are `WORK.md` and
+   `agent-docs/features.md`; these paths are not universal requirements.
 2. Use that navigation to read only the selected routes, services, storage, clients and
    checks. Prefer targeted searches. Do not repeatedly scan the entire repository.
-3. Inspect Git status and recent source commits. Preserve unrelated user edits and
+3. Stage any external inputs, reference mirrors, or shared templates inside the active
+   workspace (for example, a temporary `.reference/` directory cleaned up at handoff)
+   before launching sandboxed workers so workers never stall on out-of-workspace reads.
+4. Inspect Git status and recent source commits. Preserve unrelated user edits and
    identify current resources. Record the task, scope, acceptance criteria and owners
    in the project's work record **before coding**.
-4. Separate authorized scope from proposals. Note dependencies, security/privacy
+5. Separate authorized scope from proposals. Note dependencies, security/privacy
    boundaries, meaningful failure cases and verification environments. Identify any
    real database, browser, integration or independent review gates needed for the task.
 
@@ -63,6 +70,10 @@ Each worker acknowledges:
 - API/schema contracts, migration/compatibility boundaries and integration order;
 - current plan/status paths and the next executable step;
 - resources and Git ownership, including any serialized shared documentation slot.
+
+Sandboxed workers must use workspace-local paths and sandbox-safe in-process or
+`socket.socketpair()` tests without `BypassSandbox`, reserving host-TCP loopback,
+real browser, or external network commands for root or explicit user-approved runs.
 
 Give each mutable file a clear owner. Agree API contracts before dependent client work.
 Each concurrent database task owns its own session; keep transactions short and outside
@@ -139,6 +150,12 @@ relevant. Exercise a real disposable database or real browser when those are nec
 acceptance gates and the environment permits. Deterministic fake-provider checks verify
 behavior, not live model quality. Paid checks remain opt-in.
 
+For frontend, UI, or static-mirror tasks, activate the `frontend-engineering` skill
+(`.agents/skills/frontend-engineering/SKILL.md`), audit JS runtime template-interpolated
+asset paths and manifests in addition to literal HTML/CSS references, validate file
+magic-byte headers (so HTML fallback error pages saved as images or JSON are caught),
+and run real browser/DOM checks when available.
+
 Have an independent worker review substantive changes and the final integrated diff.
 Record actual outcomes as **PASS**, **FAIL**, **SKIP**, **BLOCKED** or **NOT RUN**; include
 commands, environment, source revision and material limitations. Do not combine overlapping
@@ -150,8 +167,10 @@ Before final handoff:
 
 - Account for every requested goal, queued item and accepted scope change.
 - Complete independent review and required checks, or identify a concrete blocker.
-- Stop and remove only task-owned servers, containers, browser sessions and temporary
-  private data; record any intentionally retained resource and its owner.
+- Stop and remove internal test servers, containers, browser sessions and temporary
+  staging directories (such as `.reference/`), **except** if the user explicitly asked
+  for a live preview/dev server during the session—ask/confirm whether to keep it running
+  or stop it, and record any intentionally retained resource (task ID, port, owner).
 - Finish task statuses and shared records; inspect final Git status and commits.
   Report unrelated user edits honestly rather than claiming a clean tree.
 - Give a concise, self-contained result: behavior changed, actual validation, commits,
@@ -164,6 +183,11 @@ Copy this file into the new project root, then invoke it explicitly or add a sho
 pointer to that project's `AGENTS.md`/`GEMINI.md`, such as:
 
 > For multi-task work, follow ORCHESTRATOR.md and adapt its discovery steps to this project.
+
+Keep template discovery lean: use `AGENTS.md` + `WORK.md` as the automatic root
+entrypoint linking `ORCHESTRATOR.md` and `.agents/skills/*/SKILL.md` via progressive
+disclosure so workers read only the skills and reference sections relevant to their
+slice, avoiding duplicated reference bloat.
 
 Alternatively invoke the absolute path to a shared template, for example:
 

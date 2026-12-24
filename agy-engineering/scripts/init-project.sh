@@ -2,11 +2,12 @@
 set -euo pipefail
 
 usage() {
-  cat <<'EOF'
+  cat <<'USAGE_EOF'
 Usage: init-project.sh [--linked] [--dry-run] [--force] <target-dir>
 
 Bootstrap a new or existing project directory with the AGY engineering
-rules, starter AGENTS.md, task template, and backend engineering path.
+rules, orchestrator workflow, starter AGENTS.md, WORK.md, task template,
+and engineering/frontend skills.
 
 Options:
   --linked    Write .agents/skills.json pointing to ~/templates/agy-engineering/skills
@@ -14,7 +15,7 @@ Options:
   --dry-run   Show files that would be created without modifying the filesystem.
   --force     Overwrite existing template files at the destination.
   -h, --help  Show this help message and exit.
-EOF
+USAGE_EOF
 }
 
 mode="standalone"
@@ -80,18 +81,25 @@ fi
 if [[ "$mode" == "standalone" ]]; then
   planned_files=(
     "AGENTS.md"
+    "ORCHESTRATOR.md"
+    "PRODUCTION_CODE_QUALITY.md"
+    "WORK.md"
     ".agents/rules/agy-project-rules.md"
     ".agents/skills/agy-engineering/SKILL.md"
     ".agents/skills/agy-engineering/references/AGY_ENGINEERING_PLAYBOOK.md"
     ".agents/skills/agy-engineering/references/AGY_PROJECT_RULES.md"
     ".agents/skills/agy-engineering/references/AGY_TASK_TEMPLATE.md"
     ".agents/skills/agy-engineering/references/BACKEND_PATH.md"
+    ".agents/skills/frontend-engineering/SKILL.md"
     "docs/templates/START_HERE.md"
     "docs/templates/TASK_TEMPLATE.md"
   )
 else
   planned_files=(
     "AGENTS.md"
+    "ORCHESTRATOR.md"
+    "PRODUCTION_CODE_QUALITY.md"
+    "WORK.md"
     ".agents/rules/agy-project-rules.md"
     ".agents/skills.json"
     "docs/templates/START_HERE.md"
@@ -130,11 +138,15 @@ mkdir -p \
   "$target_dir/docs/templates"
 
 cp "$starter_dir/AGENTS.md" "$target_dir/AGENTS.md"
+cp "$starter_dir/ORCHESTRATOR.md" "$target_dir/ORCHESTRATOR.md"
+cp "$starter_dir/PRODUCTION_CODE_QUALITY.md" "$target_dir/PRODUCTION_CODE_QUALITY.md"
+cp "$starter_dir/WORK.md" "$target_dir/WORK.md"
 cp "$starter_dir/.agents/rules/agy-project-rules.md" "$target_dir/.agents/rules/agy-project-rules.md"
 cp "$starter_dir/docs/templates/TASK_TEMPLATE.md" "$target_dir/docs/templates/TASK_TEMPLATE.md"
 
 if [[ "$mode" == "standalone" ]]; then
   mkdir -p "$target_dir/.agents/skills/agy-engineering/references"
+  mkdir -p "$target_dir/.agents/skills/frontend-engineering"
   cp "$starter_dir/.agents/skills/agy-engineering/SKILL.md" \
      "$target_dir/.agents/skills/agy-engineering/SKILL.md"
   cp "$starter_dir/.agents/skills/agy-engineering/references/AGY_ENGINEERING_PLAYBOOK.md" \
@@ -145,9 +157,11 @@ if [[ "$mode" == "standalone" ]]; then
      "$target_dir/.agents/skills/agy-engineering/references/AGY_TASK_TEMPLATE.md"
   cp "$starter_dir/.agents/skills/agy-engineering/references/BACKEND_PATH.md" \
      "$target_dir/.agents/skills/agy-engineering/references/BACKEND_PATH.md"
+  cp "$starter_dir/.agents/skills/frontend-engineering/SKILL.md" \
+     "$target_dir/.agents/skills/frontend-engineering/SKILL.md"
   cp "$starter_dir/docs/templates/START_HERE.md" "$target_dir/docs/templates/START_HERE.md"
 else
-  cat > "$target_dir/.agents/skills.json" <<'EOF'
+  cat > "$target_dir/.agents/skills.json" <<'SKILLS_EOF'
 {
   "entries": [
     {
@@ -155,8 +169,8 @@ else
     }
   ]
 }
-EOF
-  cat > "$target_dir/docs/templates/START_HERE.md" <<'EOF'
+SKILLS_EOF
+  cat > "$target_dir/docs/templates/START_HERE.md" <<'START_EOF'
 # New Project Kickoff & Backend Path
 
 This project uses the **AGY Engineering Template** (linked via `.agents/skills.json`).
@@ -166,8 +180,10 @@ This project uses the **AGY Engineering Template** (linked via `.agents/skills.j
 | File | Location | Purpose |
 |---|---|---|
 | [AGENTS.md](../../AGENTS.md) | Project root | Root discovery file read automatically by coding agents |
+| [ORCHESTRATOR.md](../../ORCHESTRATOR.md) | Project root | Multi-agent orchestration workflow and handoff rules |
+| [WORK.md](../../WORK.md) | Project root | Active task plan, wave ownership, and status checkpoints |
 | [agy-project-rules.md](../../.agents/rules/agy-project-rules.md) | Project `.agents/rules/` | The 7 standing operating rules (always active) |
-| [skills.json](../../.agents/skills.json) | Project `.agents/` | Links `~/templates/agy-engineering/skills` (`agy-engineering` skill) |
+| [skills.json](../../.agents/skills.json) | Project `.agents/` | Links `~/templates/agy-engineering/skills` (`agy-engineering` + `frontend-engineering`) |
 | [TASK_TEMPLATE.md](TASK_TEMPLATE.md) | Project `docs/templates/` | Reusable Working Record (`A`–`G`) and short user request template |
 | Shared training set | `~/templates/agy-engineering/` | `BACKEND_PATH.md` and `AGY_ENGINEERING_PLAYBOOK.md` |
 
@@ -182,7 +198,7 @@ Start Milestone 0 using ~/templates/agy-engineering/BACKEND_PATH.md and Working 
 3. Build one working vertical slice through the real entry point with one invalid-input check.
 4. Update AGENTS.md with real entry points and verification commands, then report evidence.
 ```
-EOF
+START_EOF
 fi
 
 echo "Initialized AGY engineering template ($mode mode) in: $target_dir"
