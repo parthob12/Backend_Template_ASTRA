@@ -15,6 +15,7 @@ TEMPLATE_DIR = Path(__file__).resolve().parent.parent
 TEMPLATES_ROOT = TEMPLATE_DIR.parent
 STARTER_DIR = TEMPLATE_DIR / "starter"
 SKILLS_DIR = TEMPLATE_DIR / "skills" / "agy-engineering"
+FRONTEND_SKILLS_DIR = TEMPLATE_DIR / "skills" / "frontend-engineering"
 INIT_SCRIPT = TEMPLATE_DIR / "scripts" / "init-project.sh"
 
 RULE_BYTE_LIMIT = 24_000
@@ -70,6 +71,18 @@ def check_parity(errors: list[str]) -> None:
             SKILLS_DIR / "SKILL.md",
             STARTER_DIR / ".agents" / "skills" / "agy-engineering" / "SKILL.md",
         ),
+        (
+            FRONTEND_SKILLS_DIR / "SKILL.md",
+            STARTER_DIR / ".agents" / "skills" / "frontend-engineering" / "SKILL.md",
+        ),
+        (
+            TEMPLATES_ROOT / "ORCHESTRATOR.md",
+            STARTER_DIR / "ORCHESTRATOR.md",
+        ),
+        (
+            TEMPLATES_ROOT / "PRODUCTION_CODE_QUALITY.md",
+            STARTER_DIR / "PRODUCTION_CODE_QUALITY.md",
+        ),
     ]
     for src, dst in pairs:
         if not src.is_file() or not dst.is_file():
@@ -117,10 +130,13 @@ def check_budgets_and_frontmatter(errors: list[str]) -> None:
             )
         print(f"Rule budget: {rule_path.relative_to(TEMPLATE_DIR)} = {size}/{RULE_BYTE_LIMIT} bytes")
 
-    for skill_path in (
-        SKILLS_DIR / "SKILL.md",
-        STARTER_DIR / ".agents" / "skills" / "agy-engineering" / "SKILL.md",
-    ):
+    skill_targets = (
+        (SKILLS_DIR / "SKILL.md", "agy-engineering"),
+        (STARTER_DIR / ".agents" / "skills" / "agy-engineering" / "SKILL.md", "agy-engineering"),
+        (FRONTEND_SKILLS_DIR / "SKILL.md", "frontend-engineering"),
+        (STARTER_DIR / ".agents" / "skills" / "frontend-engineering" / "SKILL.md", "frontend-engineering"),
+    )
+    for skill_path, expected_name in skill_targets:
         text = skill_path.read_text(encoding="utf-8")
         if not text.startswith("---\n"):
             errors.append(f"{skill_path}: missing YAML frontmatter")
@@ -130,7 +146,7 @@ def check_budgets_and_frontmatter(errors: list[str]) -> None:
             errors.append(f"{skill_path}: unterminated YAML frontmatter")
             continue
         fm = text[4:end]
-        if not re.search(r"^name:\s*agy-engineering\s*$", fm, re.M):
+        if not re.search(rf"^name:\s*{re.escape(expected_name)}\s*$", fm, re.M):
             errors.append(f"{skill_path}: missing or unexpected 'name' field")
         if not re.search(r"^description:\s*\S+", fm, re.M):
             errors.append(f"{skill_path}: missing 'description' field")
@@ -230,6 +246,9 @@ def main() -> int:
         TEMPLATE_DIR / "AGY_TASK_TEMPLATE.md",
         TEMPLATE_DIR / "AGY_ENGINEERING_PLAYBOOK.md",
         SKILLS_DIR / "SKILL.md",
+        FRONTEND_SKILLS_DIR / "SKILL.md",
+        TEMPLATES_ROOT / "ORCHESTRATOR.md",
+        TEMPLATES_ROOT / "PRODUCTION_CODE_QUALITY.md",
         *sorted(STARTER_DIR.rglob("*.md")),
     ]
     check_markdown_links(TEMPLATES_ROOT, md_files, errors)
